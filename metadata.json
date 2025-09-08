@@ -1,0 +1,5 @@
+{
+  "name": "Retro Walkman Music Player Github",
+  "description": "A personal music player web application with a 1980s Sony Walkman TPS-L2 style. It supports local file playback, playlist management, and various playback modes, with all data persisted locally in your browser.",
+  "requestFramePermissions": []
+}

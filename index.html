@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Retro Walkman Music Player</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["ui-sans-serif", "system-ui"],
+              digital: ["ui-monospace", "SFMono-Regular"],
+            },
+            boxShadow: {
+              "inset-deep": "inset 0 4px 8px rgba(0, 0, 0, 0.4)",
+              "button-press": "inset 0 2px 4px rgba(0,0,0,0.6)",
+            },
+            keyframes: {
+              "spin-slow": {
+                from: { transform: "rotate(0deg)" },
+                to: { transform: "rotate(360deg)" },
+              },
+            },
+            animation: {
+              "spin-slow": "spin-slow 2s linear infinite",
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      :root,
+      body,
+      [data-theme="tpsl2-blue"] {
+        --wm-primary: #5c73a9;
+        --wm-secondary: #1a1d22;
+        --wm-accent: #f39c12;
+        --wm-metal: #b5b9c1;
+        --wm-metal-dark: #8c9199;
+        --wm-text-light: #f2f4f8;
+        --wm-text-dark: #1a1d22;
+        --led-on: #32cd32;
+        --led-glow: 0 0 2px #32cd32;
+        --led-off: rgba(0, 0, 0, 0.7);
+        --header-bg: #1f2937; /* bg-gray-800 */
+        --header-btn-bg: rgba(17, 24, 39, 0.5); /* bg-gray-900/50 */
+        --header-btn-text: #d1d5db; /* text-gray-300 */
+        --header-btn-hover-bg: #374151; /* hover:bg-gray-700 */
+      }
+      [data-theme="neon"] {
+        --wm-primary: #1a1a2e;
+        --wm-secondary: #0f0f1a;
+        --wm-accent: #e01a8a; /* Hot Pink */
+        --wm-metal: #16213e;
+        --wm-metal-dark: #0f3460;
+        --wm-text-light: #eaf0f1;
+        --wm-text-dark: #eaf0f1;
+        --led-on: #00f5d4; /* Bright Cyan */
+        --led-glow: 0 0 5px #00f5d4, 0 0 10px #00f5d4;
+        --led-off: rgba(0, 245, 212, 0.1);
+        --header-bg: #0f0f1a;
+        --header-btn-bg: #16213e;
+        --header-btn-text: #eaf0f1;
+        --header-btn-hover-bg: #0f3460;
+      }
+      [data-theme="mono"] {
+        --wm-primary: #95989e; /* light-gray */
+        --wm-secondary: #444a58; /* dark-gray */
+        --wm-accent: #9ea7bd; /* black */
+        --wm-metal: #f9fafb; /* white */
+        --wm-metal-dark: #e5e7eb; /* light-gray */
+        --wm-text-light: #9ea1aa; /* black */
+        --wm-text-dark: #444a58; /* black */
+        --led-on: #32cd32;
+        --led-glow: 0 0 2px #32cd32;
+        --led-off: rgba(0, 0, 0, 0.1);
+        --header-bg: #111827;
+        --header-btn-bg: #4b5563;
+        --header-btn-text: #f9fafb;
+        --header-btn-hover-bg: #374151;
+      }
+      body {
+        background-color: var(--wm-secondary);
+        color: var(--wm-text-light);
+      }
+
+      @font-face {
+        font-family: "Digital-7";
+        src: url("/fonts/DS-DIGI.TTF") format("truetype");
+        font-weight: normal;
+        font-style: normal;
+      }
+
+      .digital-font {
+        font-family: "Digital-7", monospace;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 2px; /* 数字更有电子感 */
+      }
+
+      @font-face {
+        font-family: "JustMeAgainDownHere";
+        src: url("/fonts/JustMeAgainDownHere.ttf") format("truetype");
+        font-weight: 400;
+        font-style: normal;
+      }
+
+      .just-me-again-down-here {
+        font-family: "JustMeAgainDownHere", monospace;
+      }
+
+      @font-face {
+        font-family: "JasonHandwriting6p";
+        src: url("/fonts/JasonHandwriting6p.ttf") format("truetype");
+        font-weight: 400;
+        font-style: normal;
+      }
+
+      .jason-hand-writing-6p {
+        font-family: "JasonHandwriting6p", monospace;
+      }
+
+      
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "react": "https://aistudiocdn.com/react@^19.1.1",
+          "react-dom/": "https://aistudiocdn.com/react-dom@^19.1.1/",
+          "react/": "https://aistudiocdn.com/react@^19.1.1/",
+          "react-router-dom": "https://aistudiocdn.com/react-router-dom@^7.8.2"
+        }
+      }
+    </script>
+    <link rel="stylesheet" href="/index.css" />
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="theme-color" content="#000000" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/index.tsx"></script>
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/service-worker.js').then(registration => {
+            console.log('SW registered: ', registration);
+          }).catch(registrationError => {
+            console.log('SW registration failed: ', registrationError);
+          });
+        });
+      }
+    </script>
+  </body>
+</html>
