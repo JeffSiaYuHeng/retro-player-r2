@@ -1,0 +1,1 @@
+Uncaught SyntaxError: The requested module '/node_modules/.vite/deps/react-window.js?v=4df09134' does not provide an export named 'default' (at TrackList.tsx:5:8)

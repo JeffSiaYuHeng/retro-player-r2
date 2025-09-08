@@ -32,27 +32,28 @@ export const PlaylistProvider = ({ children }: { children: ReactNode }) => {
 const refreshLibrary = useCallback(async () => {
   try {
     const response = await fetch(
-      '/songs/songs.json', // ✅ now served from R2 via Vercel rewrites
-      { cache: 'no-store' }
+      "https://pub-f6c79861a9f74380bd72d23e262f7a5d.r2.dev/songs.json",
+      { cache: "no-store" }
     );
+
     if (!response.ok) {
       throw new Error(`Network response was not ok: ${response.statusText}`);
     }
+
     const remoteSongs: any[] = await response.json();
 
     const trackMap = new Map<string, TrackMeta>();
     let addedTime = Date.now();
-
     remoteSongs.forEach(song => {
       const track: TrackMeta = {
         id: song.id,
         title: song.title,
         artist: song.artist,
-        album: song.album || 'Unknown Album',
+        album: song.album || "Unknown Album",
         duration: song.duration,
-        sourceType: 'url',
-        src: song.src,        // make sure this points to your /songs/*.mp3 in R2
-        coverUrl: song.coverUrl, // likewise for /images if needed
+        sourceType: "url",
+        src: song.src, // should also point to R2 public URL
+        coverUrl: song.coverUrl,
         addedAt: addedTime++,
       };
       trackMap.set(track.id, track);
@@ -60,10 +61,10 @@ const refreshLibrary = useCallback(async () => {
 
     setTracks(trackMap);
   } catch (error) {
-    console.error('Error refreshing remote songs:', error);
-    throw error;
+    console.error("Error refreshing remote songs:", error);
   }
 }, []);
+
 
 
   useEffect(() => {

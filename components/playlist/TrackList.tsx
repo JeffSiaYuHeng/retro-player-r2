@@ -1,7 +1,8 @@
-import React, { useState, useRef, useCallback } from 'react';
+import React, { useState, useRef } from 'react';
 import type { TrackMeta } from '../../types';
 import { usePlaylist } from '../../app/providers/PlaylistProvider';
 import { TrackListItem } from './TrackListItem';
+import { FixedSizeList } from "react-window";
 
 interface TrackListProps {
   trackOrder: string[];
@@ -36,18 +37,18 @@ export const TrackList = ({
   const dragOverItem = useRef<number | null>(null);
   const [dragging, setDragging] = useState(false);
 
-  const handleDragStart = (e: React.DragEvent<HTMLTableRowElement>, position: number) => {
+  const handleDragStart = (e: React.DragEvent<HTMLDivElement>, position: number) => {
     dragItem.current = position;
     setDragging(true);
     const target = e.currentTarget;
     setTimeout(() => { target.style.opacity = '0.5' }, 0);
   };
 
-  const handleDragEnter = (e: React.DragEvent<HTMLTableRowElement>, position: number) => {
+  const handleDragEnter = (e: React.DragEvent<HTMLDivElement>, position: number) => {
     dragOverItem.current = position;
   };
 
-  const handleDragEnd = (e: React.DragEvent<HTMLTableRowElement>) => {
+  const handleDragEnd = (e: React.DragEvent<HTMLDivElement>) => {
     e.currentTarget.style.opacity = '1';
     setDragging(false);
     dragItem.current = null;
@@ -64,61 +65,67 @@ export const TrackList = ({
     setTrackOrder(newTrackOrder);
   };
 
-  const handleDragOver = (e: React.DragEvent<HTMLTableRowElement>) => {
+  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
   }
 
+  const Row = ({ index, style }: { index: number, style: React.CSSProperties }) => {
+    const trackId = trackOrder[index];
+    const track = tracks.get(trackId);
+    if (!track) return null;
+    return (
+      <div
+        style={style}
+        onDragStart={(e) => handleDragStart(e, index)}
+        onDragEnter={(e) => handleDragEnter(e, index)}
+        onDragEnd={handleDragEnd}
+        onDrop={handleDrop}
+        onDragOver={handleDragOver}
+        draggable={isDraggable}
+      >
+        <TrackListItem
+          track={track}
+          index={index}
+          isSelected={selectedTracks.has(track.id)}
+          onSelect={(isSelected) => onSelectTrack(track.id, isSelected)}
+          contextTrackIds={contextTrackIds}
+          isDragging={dragging && dragItem.current === index}
+          playlistContext={playlistContext}
+          playerContext={playerContext}
+        />
+      </div>
+    );
+  };
+
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-left md:table">
-        <thead className="hidden md:table-header-group text-xs text-gray-400 uppercase bg-gray-700/50">
-          <tr>
-            <th scope="col" className="p-4">
-              <div className="flex items-center">
-                <input
-                  id="checkbox-all"
-                  type="checkbox"
-                  className="w-4 h-4 text-wm-blue bg-gray-700 border-gray-600 rounded focus:ring-wm-blue"
-                  checked={isAllSelected}
-                  onChange={onSelectAll}
-                />
-                <label htmlFor="checkbox-all" className="sr-only">checkbox</label>
-              </div>
-            </th>
-            <th scope="col" className="px-2 py-3 w-12">Cover</th>
-            <th scope="col" className="px-6 py-3">#</th>
-            <th scope="col" className="px-6 py-3">Title</th>
-            <th scope="col" className="px-6 py-3">Artist</th>
-            <th scope="col" className="px-6 py-3">Album</th>
-            <th scope="col" className="px-6 py-3">Duration</th>
-          </tr>
-        </thead>
-        <tbody className="block md:table-row-group">
-          {trackOrder.map((trackId, index) => {
-            const track = tracks.get(trackId);
-            if (!track) return null;
-            return (
-              <TrackListItem
-                key={track.id}
-                track={track}
-                index={index}
-                isSelected={selectedTracks.has(track.id)}
-                onSelect={(isSelected) => onSelectTrack(track.id, isSelected)}
-                contextTrackIds={contextTrackIds}
-                isDraggable={isDraggable}
-                onDragStart={(e) => handleDragStart(e, index)}
-                onDragEnter={(e) => handleDragEnter(e, index)}
-                onDragEnd={handleDragEnd}
-                onDrop={handleDrop}
-                onDragOver={handleDragOver}
-                isDragging={dragging && dragItem.current === index}
-                playlistContext={playlistContext}
-                playerContext={playerContext}
+        <div className="hidden md:grid md:grid-cols-12 text-xs text-gray-400 uppercase bg-gray-700/50 px-4 py-2">
+            <div className="md:col-span-1 flex items-center">
+              <input
+                id="checkbox-all"
+                type="checkbox"
+                className="w-4 h-4 text-wm-blue bg-gray-700 border-gray-600 rounded focus:ring-wm-blue"
+                checked={isAllSelected}
+                onChange={onSelectAll}
               />
-            );
-          })}
-        </tbody>
-      </table>
+              <label htmlFor="checkbox-all" className="sr-only">checkbox</label>
+            </div>
+            <div className="md:col-span-1">Cover</div>
+            <div className="md:col-span-1">#</div>
+            <div className="md:col-span-3">Title</div>
+            <div className="md:col-span-2">Artist</div>
+            <div className="md:col-span-2">Album</div>
+            <div className="md:col-span-2">Duration</div>
+        </div>
+        <List
+          height={400}
+          itemCount={trackOrder.length}
+          itemSize={68}
+          width={'100%'}
+        >
+          {Row}
+        </List>
     </div>
   );
 };
+
