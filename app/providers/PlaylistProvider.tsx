@@ -29,10 +29,10 @@ export const PlaylistProvider = ({ children }: { children: ReactNode }) => {
   const [playlists, setPlaylists] = useState<Map<string, Playlist>>(new Map());
   const [activePlaylistId, setActivePlaylistId] = useState<string>('all');
   
-  const refreshLibrary = useCallback(async () => {
+const refreshLibrary = useCallback(async () => {
   try {
     const response = await fetch(
-      'https://raw.githubusercontent.com/JeffSiaYuHeng/retro-walkman-music/main/songs.json',
+      '/songs/songs.json', // ✅ now served from R2 via Vercel rewrites
       { cache: 'no-store' }
     );
     if (!response.ok) {
@@ -42,6 +42,7 @@ export const PlaylistProvider = ({ children }: { children: ReactNode }) => {
 
     const trackMap = new Map<string, TrackMeta>();
     let addedTime = Date.now();
+
     remoteSongs.forEach(song => {
       const track: TrackMeta = {
         id: song.id,
@@ -50,8 +51,8 @@ export const PlaylistProvider = ({ children }: { children: ReactNode }) => {
         album: song.album || 'Unknown Album',
         duration: song.duration,
         sourceType: 'url',
-        src: song.src,
-        coverUrl: song.coverUrl,
+        src: song.src,        // make sure this points to your /songs/*.mp3 in R2
+        coverUrl: song.coverUrl, // likewise for /images if needed
         addedAt: addedTime++,
       };
       trackMap.set(track.id, track);
@@ -63,6 +64,7 @@ export const PlaylistProvider = ({ children }: { children: ReactNode }) => {
     throw error;
   }
 }, []);
+
 
   useEffect(() => {
     const loadData = async () => {

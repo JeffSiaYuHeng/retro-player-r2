@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/songs/(.*)",
+      "destination": "https://pub-f6c79861a9f74380bd72d23e262f7a5d.r2.dev/songs/$1"
+    },
+    {
+      "source": "/images/(.*)",
+      "destination": "https://pub-f6c79861a9f74380bd72d23e262f7a5d.r2.dev/images/$1"
+    }
+  ]
+}
